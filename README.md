@@ -16,6 +16,13 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+- `Kconfig` templates with `%%NAME%%` placeholders are input to a code generator, not Kconfig.
+- A quote without its partner inside `$(...)`, as in `$(warning, ' " ')`, is an error.
+- The grammar does not expand macros, so a macro that expands to a keyword or to a whole entry is read as a call.
+- A trailing backslash continues a comment, as in Kconfiglib (Zephyr). The Linux C parser ends it at the newline.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

@@ -19,11 +19,16 @@ const PREC = {
 module.exports = grammar({
   name: "kconfig",
 
-  conflicts: ($) => [[$.expression, $.name]],
+  conflicts: ($) => [
+    [$.expression, $.name],
+    [$._entry, $.name, $._computed_name],
+    [$._entry, $._computed_name],
+    [$._entry, $.name],
+  ],
 
   extras: ($) => [/\s/, /\\\r?\n/, $.comment],
 
-  externals: ($) => [$._help_text],
+  externals: ($) => [$._help_text, $._lone_character, $._error_sentinel],
 
   supertypes: ($) => [$.expression],
 
@@ -44,18 +49,20 @@ module.exports = grammar({
         $.if,
         $.source,
         $.variable,
+        // A call made for its effect, such as `$(info ...)` or `$(error-if ...)`. ~keep
+        prec.dynamic(-1, $.macro_variable),
       ),
 
     mainmenu: ($) => seq("mainmenu", field("name", $.string)),
 
-    config: ($) => seq("config", field("name", $.name), repeat1($._config_option)),
+    config: ($) => seq("config", field("name", $.name), repeat($._config_option)),
 
-    configdefault: ($) => seq("configdefault", field("name", $.name), repeat1($.default_value)),
+    configdefault: ($) => seq("configdefault", field("name", $.name), repeat($.default_value)),
 
-    menuconfig: ($) => seq("menuconfig", field("name", $.name), repeat1($._config_option)),
+    menuconfig: ($) => seq("menuconfig", field("name", $.name), repeat($._config_option)),
 
     choice: ($) =>
-      seq("choice", optional(field("name", $.name)), repeat1($._config_option), repeat($._entry), "endchoice"),
+      seq("choice", optional(field("name", $.name)), repeat($._config_option), repeat($._entry), "endchoice"),
 
     comment_entry: ($) => seq("comment", field("name", $.string), repeat($._config_option)),
 
@@ -67,11 +74,17 @@ module.exports = grammar({
 
     variable: ($) =>
       seq(
-        field("left", $.symbol),
+        field("left", choice($.symbol, alias($._computed_name, $.name))),
         choice("=", ":=", "+=", "?="),
-        choice(repeat(choice(",", field("right", $.expression))), $.text),
-        /\r?\n/,
+        choice(
+          seq(choice(repeat(choice(",", field("right", $.expression))), $.text), /\r?\n/),
+          // A lone quote or bracket is the whole value, not the start of a string or group. ~keep
+          seq(alias($._lone_character, $.text), /\r?\n/),
+        ),
       ),
+
+    // A variable name built from expansions, such as `$(prefix)-y`. ~keep
+    _computed_name: ($) => seq($.macro_variable, repeat(choice($.macro_variable, $.symbol))),
 
     _config_option: ($) =>
       choice(
@@ -121,8 +134,8 @@ module.exports = grammar({
     numerical_ranges: ($) =>
       seq(
         "range",
-        choice($.symbol, $.macro_variable),
-        choice($.symbol, $.macro_variable),
+        choice($.symbol, $.macro_variable, $.string),
+        choice($.symbol, $.macro_variable, $.string),
         optional($.conditional_clause),
         /\n/,
       ),
@@ -186,7 +199,9 @@ module.exports = grammar({
           repeat(
             choice(
               // Immediate and preferred, so that "#" inside quotes does not start a comment. ~keep
-              alias(token.immediate(prec(1, /([^"\\\n]|\$[^\(\n])+/)), $.string_content),
+              alias(token.immediate(prec(1, /([^"\\\n$]|\$[^($"\\\n])+/)), $.string_content),
+              // A `$` that starts no expansion; no precedence, so that `$(` still wins. ~keep
+              alias(token.immediate("$"), $.string_content),
               /\\(.|\n)/,
               $.macro_variable,
             ),
@@ -197,7 +212,9 @@ module.exports = grammar({
           "'",
           repeat(
             choice(
-              alias(token.immediate(prec(1, /([^'\\\n]|\$[^\(\n])+/)), $.string_content),
+              alias(token.immediate(prec(1, /([^'\\\n$]|\$[^($'\\\n])+/)), $.string_content),
+              // A `$` that starts no expansion; no precedence, so that `$(` still wins. ~keep
+              alias(token.immediate("$"), $.string_content),
               /\\(.|\n)/,
               $.macro_variable,
             ),
@@ -208,10 +225,12 @@ module.exports = grammar({
 
     symbol: (_) => /-?[a-zA-Z0-9_-]+/,
 
-    text: (_) => /[^\s].*/,
+    // The rest of the line, with the lines a trailing backslash continues it onto. ~keep
+    text: (_) => /([^\s\\]|\\[^\r\n])([^\\\n]|\\.|\\\r?\n)*/,
 
     name: ($) => prec.right(prec.dynamic(-1, repeat1(choice($.symbol, $.macro_variable, $.string)))),
 
-    comment: (_) => token(seq("#", /.*/)),
+    // A trailing backslash continues a comment, as in Kconfiglib. ~keep
+    comment: (_) => token(seq("#", /([^\\\n]|\\.|\\\r?\n)*/)),
   },
 });

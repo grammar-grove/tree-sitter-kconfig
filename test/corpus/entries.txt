@@ -183,3 +183,137 @@ config DEMO
       (symbol)
       (conditional_clause
         (symbol)))))
+
+===
+Variable values that are a lone quote or bracket
+===
+
+quote := "
+squote := '
+right_paren := )
+
+---
+
+(configuration
+  (variable
+    left: (symbol)
+    (text))
+  (variable
+    left: (symbol)
+    (text))
+  (variable
+    left: (symbol)
+    (text)))
+
+===
+Variables continued over lines
+===
+
+LONG_NAME := \
+	$(path,$(CHOSEN))
+FLAGS = -Wall \
+	-Wextra
+$(prefix)-y := 5
+
+---
+
+(configuration
+  (variable
+    left: (symbol)
+    (text))
+  (variable
+    left: (symbol)
+    (text))
+  (variable
+    left: (name
+      (macro_variable
+        (macro_content))
+      (symbol))
+    right: (symbol)))
+
+===
+Calls made for their effect
+===
+
+$(info building $(X))
+$(error-if,$(success,true),\
+	bad value)
+
+config DEMO
+
+---
+
+(configuration
+  (macro_variable
+    (macro_content)
+    (macro_variable
+      (macro_content)))
+  (macro_variable
+    (macro_content)
+    (macro_variable
+      (macro_content))
+    (macro_content))
+  (config
+    name: (name
+      (symbol))))
+
+===
+Comment continued by a backslash
+===
+
+if FIRST
+endif # FIRST || \
+	SECOND
+
+---
+
+(configuration
+  (if
+    condition: (symbol))
+  (comment))
+
+===
+Quoted range bounds
+===
+
+config DEMO
+	int
+	range "2" "8"
+
+---
+
+(configuration
+  (config
+    name: (name
+      (symbol))
+    (type_definition)
+    (numerical_ranges
+      (string
+        (string_content))
+      (string
+        (string_content)))))
+
+===
+Dollar sign before a closing quote
+===
+
+config DEMO
+	default "a$"
+	default 'b$$(X)'
+
+---
+
+(configuration
+  (config
+    name: (name
+      (symbol))
+    (default_value
+      (string
+        (string_content)
+        (string_content)))
+    (default_value
+      (string
+        (string_content)
+        (string_content)
+        (macro_variable
+          (macro_content))))))
