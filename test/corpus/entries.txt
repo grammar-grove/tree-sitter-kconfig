@@ -1,0 +1,185 @@
+===
+Strings that start with a hash
+===
+
+config DEMO_KEYS
+	bool "#-key rollover"
+	help
+	  Enable # key rollover.
+
+menu '# tools'
+endmenu
+
+---
+
+(configuration
+  (config
+    name: (name
+      (symbol))
+    (type_definition
+      (string
+        (string_content)))
+    (help_text
+      (text)))
+  (menu
+    name: (string
+      (string_content))))
+
+===
+Comments still parse outside strings
+===
+
+# heading
+config DEMO # trailing
+	bool "demo" # note
+
+---
+
+(configuration
+  (comment)
+  (config
+    name: (name
+      (symbol))
+    (comment)
+    (type_definition
+      (string
+        (string_content))
+      (comment))))
+
+===
+Zephyr source variants
+===
+
+source "a/Kconfig"
+rsource "b/Kconfig"
+osource "c/Kconfig"
+orsource "d/Kconfig"
+
+# this is a comment
+
+---
+
+(configuration
+  (source
+    (string
+      (string_content)))
+  (source
+    (string
+      (string_content)))
+  (source
+    (string
+      (string_content)))
+  (source
+    (string
+      (string_content)))
+  (comment))
+
+===
+Zephyr configdefault and typed defaults
+===
+
+configdefault DEMO_STACK
+	default 2048 if DEMO
+
+config DEMO_SIZE
+	def_int 4
+	def_hex 0x10 if DEMO
+
+---
+
+(configuration
+  (configdefault
+    name: (name
+      (symbol))
+    (default_value
+      (symbol)
+      (conditional_clause
+        (symbol))))
+  (config
+    name: (name
+      (symbol))
+    (type_definition_default
+      (symbol))
+    (type_definition_default
+      (symbol)
+      (conditional_clause
+        (symbol)))))
+
+===
+Empty help ends before the next entry
+===
+
+config A
+	help
+
+config B
+	bool "b"
+
+---
+
+(configuration
+  (config
+    (name
+      (symbol))
+    (help_text
+      (text)))
+  (config
+    (name
+      (symbol))
+    (type_definition
+      (string
+        (string_content)))))
+
+===
+Spaces on blank lines do not count as help indentation
+===
+
+config A
+	help            
+	  one
+	  two
+                        
+config B
+	bool "b"
+
+---
+
+(configuration
+  (config
+    (name
+      (symbol))
+    (help_text
+      (text)))
+  (config
+    (name
+      (symbol))
+    (type_definition
+      (string
+        (string_content)))))
+
+===
+Conditional dependency and transitional symbol
+===
+
+config DEMO_OLD
+	bool
+	transitional
+
+config DEMO
+	depends on USB if USB_GADGET
+
+---
+
+(configuration
+  (config
+    (name
+      (symbol))
+    (type_definition)
+    (transitional))
+  (config
+    (name
+      (symbol))
+    (dependencies
+      (symbol)
+      (conditional_clause
+        (symbol)))))

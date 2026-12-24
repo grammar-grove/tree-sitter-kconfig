@@ -421,6 +421,10 @@
         {
           "type": "SYMBOL",
           "name": "modules"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "transitional"
         }
       ]
     },
@@ -611,6 +615,18 @@
           "name": "expression"
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "conditional_clause"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "PATTERN",
           "value": "\\n"
         }
@@ -763,6 +779,10 @@
     "modules": {
       "type": "STRING",
       "value": "modules"
+    },
+    "transitional": {
+      "type": "STRING",
+      "value": "transitional"
     },
     "conditional_clause": {
       "type": "SEQ",
@@ -1062,8 +1082,15 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "([^\"\\\\]|\\$[^\\(])+"
+                      "type": "IMMEDIATE_TOKEN",
+                      "content": {
+                        "type": "PREC",
+                        "value": 1,
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "([^\"\\\\\\n]|\\$[^\\(\\n])+"
+                        }
+                      }
                     },
                     "named": true,
                     "value": "string_content"
@@ -1100,8 +1127,15 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "([^'\\\\]|\\$[^\\(])+"
+                      "type": "IMMEDIATE_TOKEN",
+                      "content": {
+                        "type": "PREC",
+                        "value": 1,
+                        "content": {
+                          "type": "PATTERN",
+                          "value": "([^'\\\\\\n]|\\$[^\\(\\n])+"
+                        }
+                      }
                     },
                     "named": true,
                     "value": "string_content"
@@ -1208,5 +1242,6 @@
   "inline": [],
   "supertypes": [
     "expression"
-  ]
+  ],
+  "reserved": {}
 }

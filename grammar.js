@@ -17,271 +17,201 @@ const PREC = {
 };
 
 module.exports = grammar({
-  name: 'kconfig',
+  name: "kconfig",
 
-  conflicts: $ => [
-    [$.expression, $.name],
-  ],
+  conflicts: ($) => [[$.expression, $.name]],
 
-  extras: $ => [
-    /\s/,
-    /\\\r?\n/,
-    $.comment,
-  ],
+  extras: ($) => [/\s/, /\\\r?\n/, $.comment],
 
-  externals: $ => [
-    $._help_text,
-  ],
+  externals: ($) => [$._help_text],
 
-  supertypes: $ => [
-    $.expression,
-  ],
+  supertypes: ($) => [$.expression],
 
-  word: $ => $.symbol,
+  word: ($) => $.symbol,
 
   rules: {
-    configuration: $ => repeat($._entry),
+    configuration: ($) => repeat($._entry),
 
-    _entry: $ => choice(
-      $.mainmenu,
-      $.config,
-      $.configdefault,
-      $.menuconfig,
-      $.choice,
-      $.comment_entry,
-      $.menu,
-      $.if,
-      $.source,
-      $.variable,
-    ),
-
-    mainmenu: $ => seq('mainmenu', field('name', $.string)),
-
-    config: $ => seq(
-      'config',
-      field('name', $.name),
-      repeat1($._config_option),
-    ),
-
-    configdefault: $ => seq(
-      'configdefault',
-      field('name', $.name),
-      repeat1($.default_value),
-    ),
-
-    menuconfig: $ => seq(
-      'menuconfig',
-      field('name', $.name),
-      repeat1($._config_option),
-    ),
-
-    choice: $ => seq(
-      'choice',
-      optional(field('name', $.name)),
-      repeat1($._config_option),
-      repeat($._entry),
-      'endchoice',
-    ),
-
-    comment_entry: $ => seq(
-      'comment',
-      field('name', $.string),
-      repeat($._config_option),
-    ),
-
-    menu: $ => seq(
-      'menu',
-      field('name', $.string),
-      repeat($._config_option),
-      repeat($._entry),
-      'endmenu',
-    ),
-
-    if: $ => seq(
-      'if',
-      field('condition', $.expression),
-      repeat($._entry),
-      'endif',
-    ),
-
-    source: $ => seq(
-      choice('source', 'rsource', 'osource', 'orsource'),
-      $.string,
-    ),
-
-    variable: $ => seq(
-      field('left', $.symbol),
-      choice('=', ':=', '+=', '?='),
+    _entry: ($) =>
       choice(
-        repeat(choice(',', field('right', $.expression))),
-        $.text,
+        $.mainmenu,
+        $.config,
+        $.configdefault,
+        $.menuconfig,
+        $.choice,
+        $.comment_entry,
+        $.menu,
+        $.if,
+        $.source,
+        $.variable,
       ),
-      /\r?\n/,
-    ),
 
-    _config_option: $ => choice(
-      $.type_definition,
-      $.input_prompt,
-      $.default_value,
-      $.type_definition_default,
-      $.dependencies,
-      $.reverse_dependencies,
-      $.weak_reverse_dependencies,
-      $.limiting_menu_display,
-      $.numerical_ranges,
-      $.help_text,
-      $.optional,
-      $.modules,
-    ),
+    mainmenu: ($) => seq("mainmenu", field("name", $.string)),
 
-    type_definition: $ => seq(
-      choice('bool', 'tristate', 'int', 'hex', 'string'),
-      optional(choice($.string, $.input_prompt)),
-      optional($.conditional_clause),
-      /\n/,
-    ),
+    config: ($) => seq("config", field("name", $.name), repeat1($._config_option)),
 
-    input_prompt: $ => seq(
-      'prompt',
-      $.string,
-      optional($.conditional_clause),
-      /\n/,
-    ),
+    configdefault: ($) => seq("configdefault", field("name", $.name), repeat1($.default_value)),
 
-    default_value: $ => seq(
-      'default',
-      $.expression,
-      optional($.conditional_clause),
-      /\n/,
-    ),
+    menuconfig: ($) => seq("menuconfig", field("name", $.name), repeat1($._config_option)),
 
-    type_definition_default: $ => seq(
-      choice('def_bool', 'def_tristate', 'def_int', 'def_hex', 'def_string'),
-      $.expression,
-      optional($.conditional_clause),
-      /\n/,
-    ),
+    choice: ($) =>
+      seq("choice", optional(field("name", $.name)), repeat1($._config_option), repeat($._entry), "endchoice"),
 
-    dependencies: $ => seq(
-      'depends on',
-      $.expression,
-      /\n/,
-    ),
+    comment_entry: ($) => seq("comment", field("name", $.string), repeat($._config_option)),
 
-    reverse_dependencies: $ => seq(
-      'select',
-      $.name,
-      optional($.conditional_clause),
-      /\n/,
-    ),
+    menu: ($) => seq("menu", field("name", $.string), repeat($._config_option), repeat($._entry), "endmenu"),
 
-    weak_reverse_dependencies: $ => seq(
-      'imply',
-      $.symbol,
-      optional($.conditional_clause),
-      /\n/,
-    ),
+    if: ($) => seq("if", field("condition", $.expression), repeat($._entry), "endif"),
 
-    limiting_menu_display: $ => seq(
-      'visible if',
-      $.expression,
-    ),
+    source: ($) => seq(choice("source", "rsource", "osource", "orsource"), $.string),
 
-    numerical_ranges: $ => seq(
-      'range',
-      choice($.symbol, $.macro_variable),
-      choice($.symbol, $.macro_variable),
-      optional($.conditional_clause),
-      /\n/,
-    ),
+    variable: ($) =>
+      seq(
+        field("left", $.symbol),
+        choice("=", ":=", "+=", "?="),
+        choice(repeat(choice(",", field("right", $.expression))), $.text),
+        /\r?\n/,
+      ),
 
-    help_text: $ => seq(
-      'help',
-      alias($._help_text, $.text),
-    ),
+    _config_option: ($) =>
+      choice(
+        $.type_definition,
+        $.input_prompt,
+        $.default_value,
+        $.type_definition_default,
+        $.dependencies,
+        $.reverse_dependencies,
+        $.weak_reverse_dependencies,
+        $.limiting_menu_display,
+        $.numerical_ranges,
+        $.help_text,
+        $.optional,
+        $.modules,
+        $.transitional,
+      ),
 
-    optional: _ => 'optional',
+    type_definition: ($) =>
+      seq(
+        choice("bool", "tristate", "int", "hex", "string"),
+        optional(choice($.string, $.input_prompt)),
+        optional($.conditional_clause),
+        /\n/,
+      ),
 
-    modules: _ => 'modules',
+    input_prompt: ($) => seq("prompt", $.string, optional($.conditional_clause), /\n/),
 
-    conditional_clause: $ => seq('if', $.expression),
+    default_value: ($) => seq("default", $.expression, optional($.conditional_clause), /\n/),
 
-    expression: $ => choice(
-      $.symbol,
-      $.name,
-      $.string,
-      $.macro_variable,
-      $.unary_expression,
-      $.binary_expression,
-      $.parenthesized_expression,
-    ),
+    type_definition_default: ($) =>
+      seq(
+        choice("def_bool", "def_tristate", "def_int", "def_hex", "def_string"),
+        $.expression,
+        optional($.conditional_clause),
+        /\n/,
+      ),
 
-    unary_expression: $ => prec.left(PREC.UNARY, seq(
-      '!',
-      $.expression,
-    )),
+    dependencies: ($) => seq("depends on", $.expression, optional($.conditional_clause), /\n/),
 
-    binary_expression: $ => {
+    reverse_dependencies: ($) => seq("select", $.name, optional($.conditional_clause), /\n/),
+
+    weak_reverse_dependencies: ($) => seq("imply", $.symbol, optional($.conditional_clause), /\n/),
+
+    limiting_menu_display: ($) => seq("visible if", $.expression),
+
+    numerical_ranges: ($) =>
+      seq(
+        "range",
+        choice($.symbol, $.macro_variable),
+        choice($.symbol, $.macro_variable),
+        optional($.conditional_clause),
+        /\n/,
+      ),
+
+    help_text: ($) => seq("help", alias($._help_text, $.text)),
+
+    optional: (_) => "optional",
+
+    modules: (_) => "modules",
+
+    transitional: (_) => "transitional",
+
+    conditional_clause: ($) => seq("if", $.expression),
+
+    expression: ($) =>
+      choice(
+        $.symbol,
+        $.name,
+        $.string,
+        $.macro_variable,
+        $.unary_expression,
+        $.binary_expression,
+        $.parenthesized_expression,
+      ),
+
+    unary_expression: ($) => prec.left(PREC.UNARY, seq("!", $.expression)),
+
+    binary_expression: ($) => {
       const table = [
-        ['||', PREC.OR],
-        ['&&', PREC.AND],
-        ['=', PREC.ASSIGN],
-        [choice('!=', '<', '>', '<=', '>='), PREC.EQUAL],
+        ["||", PREC.OR],
+        ["&&", PREC.AND],
+        ["=", PREC.ASSIGN],
+        [choice("!=", "<", ">", "<=", ">="), PREC.EQUAL],
       ];
 
       // @ts-ignore
-      return choice(...table.map(([operator, precedence]) => prec.left(precedence, seq(
-        field('left', $.expression),
-        // @ts-ignore
-        field('operator', operator),
-        field('right', $.expression),
-      ))));
+      return choice(
+        ...table.map(([operator, precedence]) =>
+          prec.left(
+            precedence,
+            seq(
+              field("left", $.expression),
+              // @ts-ignore
+              field("operator", operator),
+              field("right", $.expression),
+            ),
+          ),
+        ),
+      );
     },
 
-    parenthesized_expression: $ => seq('(', $.expression, ')'),
+    parenthesized_expression: ($) => seq("(", $.expression, ")"),
 
-    macro_variable: $ => seq(
-      '$(',
-      repeat(choice(
-        $.macro_variable,
-        $.macro_content,
-        alias($.string, $.text),
-      )),
-      ')',
-    ),
-    macro_content: _ => /([^\$'"\)]|(\([^\)]*\))|(\\\$)|\$[^(])+/,
+    macro_variable: ($) => seq("$(", repeat(choice($.macro_variable, $.macro_content, alias($.string, $.text))), ")"),
+    macro_content: (_) => /([^\$'"\)]|(\([^\)]*\))|(\\\$)|\$[^(])+/,
 
-    string: $ => choice(
-      seq(
-        '"',
-        repeat(choice(
-          alias(/([^"\\]|\$[^\(])+/, $.string_content),
-          /\\(.|\n)/,
-          $.macro_variable,
-        )),
-        '"',
+    string: ($) =>
+      choice(
+        seq(
+          '"',
+          repeat(
+            choice(
+              // Immediate and preferred, so that "#" inside quotes does not start a comment. ~keep
+              alias(token.immediate(prec(1, /([^"\\\n]|\$[^\(\n])+/)), $.string_content),
+              /\\(.|\n)/,
+              $.macro_variable,
+            ),
+          ),
+          '"',
+        ),
+        seq(
+          "'",
+          repeat(
+            choice(
+              alias(token.immediate(prec(1, /([^'\\\n]|\$[^\(\n])+/)), $.string_content),
+              /\\(.|\n)/,
+              $.macro_variable,
+            ),
+          ),
+          "'",
+        ),
       ),
-      seq(
-        '\'',
-        repeat(choice(
-          alias(/([^'\\]|\$[^\(])+/, $.string_content),
-          /\\(.|\n)/,
-          $.macro_variable,
-        )),
-        '\'',
-      ),
-    ),
 
-    symbol: _ => /-?[a-zA-Z0-9_-]+/,
+    symbol: (_) => /-?[a-zA-Z0-9_-]+/,
 
-    text: _ => /[^\s].*/,
+    text: (_) => /[^\s].*/,
 
-    name: $ => prec.right(prec.dynamic(-1, repeat1(choice(
-      $.symbol,
-      $.macro_variable,
-      $.string,
-    )))),
+    name: ($) => prec.right(prec.dynamic(-1, repeat1(choice($.symbol, $.macro_variable, $.string)))),
 
-    comment: _ => token(seq('#', /.*/)),
+    comment: (_) => token(seq("#", /.*/)),
   },
 });

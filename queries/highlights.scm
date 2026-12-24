@@ -21,6 +21,7 @@
   "help"
   (optional)
   (modules)
+  (transitional)
 ] @keyword
 
 [

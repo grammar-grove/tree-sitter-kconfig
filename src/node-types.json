@@ -189,6 +189,10 @@
           "named": true
         },
         {
+          "type": "transitional",
+          "named": true
+        },
+        {
           "type": "type_definition",
           "named": true
         },
@@ -260,6 +264,10 @@
         },
         {
           "type": "reverse_dependencies",
+          "named": true
+        },
+        {
+          "type": "transitional",
           "named": true
         },
         {
@@ -345,6 +353,10 @@
         },
         {
           "type": "reverse_dependencies",
+          "named": true
+        },
+        {
+          "type": "transitional",
           "named": true
         },
         {
@@ -464,9 +476,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "conditional_clause",
+          "named": true
+        },
         {
           "type": "expression",
           "named": true
@@ -716,6 +732,10 @@
           "named": true
         },
         {
+          "type": "transitional",
+          "named": true
+        },
+        {
           "type": "type_definition",
           "named": true
         },
@@ -787,6 +807,10 @@
         },
         {
           "type": "reverse_dependencies",
+          "named": true
+        },
+        {
+          "type": "transitional",
           "named": true
         },
         {
@@ -1127,11 +1151,12 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": false
   },
   {
     "type": "comment",
-    "named": false
+    "named": true,
+    "extra": true
   },
   {
     "type": "config",
@@ -1263,6 +1288,10 @@
   },
   {
     "type": "symbol",
+    "named": true
+  },
+  {
+    "type": "transitional",
     "named": true
   },
   {

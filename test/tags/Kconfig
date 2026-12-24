@@ -1,0 +1,18 @@
+menuconfig WIDGETS
+#          ^ definition.variable
+	bool "Widgets"
+
+choice BACKEND
+#      ^ definition.module
+	depends on WIDGETS
+#           ^ reference.variable
+endchoice
+
+config WIDGET_LOG
+#      ^ definition.variable
+	def_bool y
+	select CRC32
+#        ^ reference.variable
+
+source "drivers/widgets/Kconfig"
+#       ^ reference.module
