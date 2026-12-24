@@ -317,3 +317,90 @@ config DEMO
         (string_content)
         (macro_variable
           (macro_content))))))
+
+===
+A negated comparison negates the whole comparison
+===
+
+config A
+	depends on !B = C
+
+---
+
+(configuration
+  (config
+    (name
+      (symbol))
+    (dependencies
+      (unary_expression
+        (binary_expression
+          (symbol)
+          (symbol))))))
+
+===
+Unquoted file names as values and source paths
+===
+
+source drivers/demo/Kconfig
+config A
+	default demo.bin if B
+
+---
+
+(configuration
+  (source
+    (string
+      (string_content)))
+  (config
+    (name
+      (symbol))
+    (default_value
+      (symbol)
+      (conditional_clause
+        (symbol)))))
+
+===
+Options of older Kconfig
+===
+
+config A
+	bool
+	option modules
+	option env="DEMO"
+
+---
+
+(configuration
+  (config
+    (name
+      (symbol))
+    (type_definition)
+    (option
+      (symbol))
+    (option
+      (symbol)
+      (string
+        (string_content)))))
+
+===
+A quote without a partner inside a macro call
+===
+
+$(info,it's here)
+$(warning, ' " '"   ' ''' "'")
+
+---
+
+(configuration
+  (macro_variable
+    (macro_content)
+    (macro_content)
+    (macro_content))
+  (macro_variable
+    (macro_content)
+    (text
+      (string_content))
+    (text
+      (string_content))
+    (macro_content)
+    (macro_content)))

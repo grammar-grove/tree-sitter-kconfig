@@ -8,12 +8,12 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
+// Comparisons bind tighter than `!`: `!A = B` is `!(A = B)`. ~keep
 const PREC = {
   OR: 1,
   AND: 2,
-  EQUAL: 3,
-  ASSIGN: 4,
-  UNARY: 5,
+  UNARY: 3,
+  EQUAL: 4,
 };
 
 module.exports = grammar({
@@ -28,7 +28,7 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, /\\\r?\n/, $.comment],
 
-  externals: ($) => [$._help_text, $._lone_character, $._error_sentinel],
+  externals: ($) => [$._help_text, $._lone_character, $._lone_quote, $._error_sentinel],
 
   supertypes: ($) => [$.expression],
 
@@ -70,7 +70,12 @@ module.exports = grammar({
 
     if: ($) => seq("if", field("condition", $.expression), repeat($._entry), "endif"),
 
-    source: ($) => seq(choice("source", "rsource", "osource", "orsource"), $.string),
+    source: ($) =>
+      seq(choice("source", "rsource", "osource", "orsource"), choice($.string, alias($._unquoted_path, $.string))),
+
+    // Older Kconfig, as U-Boot uses it, takes a path without quotes. ~keep
+    _unquoted_path: ($) => alias($._path, $.string_content),
+    _path: (_) => /[^\s"'#$\\]+/,
 
     variable: ($) =>
       seq(
@@ -101,6 +106,7 @@ module.exports = grammar({
         $.optional,
         $.modules,
         $.transitional,
+        $.option,
       ),
 
     type_definition: ($) =>
@@ -113,7 +119,11 @@ module.exports = grammar({
 
     input_prompt: ($) => seq("prompt", $.string, optional($.conditional_clause), /\n/),
 
-    default_value: ($) => seq("default", $.expression, optional($.conditional_clause), /\n/),
+    // An unquoted value may be a file name, such as `kernel.itb`. ~keep
+    default_value: ($) =>
+      seq("default", choice($.expression, alias($._dotted_word, $.symbol)), optional($.conditional_clause), /\n/),
+
+    _dotted_word: (_) => /[a-zA-Z0-9_-]*[.\/][a-zA-Z0-9_.\/-]*/,
 
     type_definition_default: ($) =>
       seq(
@@ -148,6 +158,9 @@ module.exports = grammar({
 
     transitional: (_) => "transitional",
 
+    // Removed from Linux but still read by older trees: `option modules`, `option env="ARCH"`. ~keep
+    option: ($) => seq("option", field("name", $.symbol), optional(seq("=", field("value", $.string))), /\n/),
+
     conditional_clause: ($) => seq("if", $.expression),
 
     expression: ($) =>
@@ -167,8 +180,7 @@ module.exports = grammar({
       const table = [
         ["||", PREC.OR],
         ["&&", PREC.AND],
-        ["=", PREC.ASSIGN],
-        [choice("!=", "<", ">", "<=", ">="), PREC.EQUAL],
+        [choice("=", "!=", "<", ">", "<=", ">="), PREC.EQUAL],
       ];
 
       // @ts-ignore
@@ -189,7 +201,20 @@ module.exports = grammar({
 
     parenthesized_expression: ($) => seq("(", $.expression, ")"),
 
-    macro_variable: ($) => seq("$(", repeat(choice($.macro_variable, $.macro_content, alias($.string, $.text))), ")"),
+    macro_variable: ($) =>
+      seq(
+        "$(",
+        repeat(
+          choice(
+            $.macro_variable,
+            $.macro_content,
+            alias($.string, $.text),
+            // The preprocessor takes quotes literally, so one may have no partner. ~keep
+            alias($._lone_quote, $.macro_content),
+          ),
+        ),
+        ")",
+      ),
     macro_content: (_) => /([^\$'"\)]|(\([^\)]*\))|(\\\$)|\$[^(])+/,
 
     string: ($) =>

@@ -19,6 +19,7 @@
   "default"
   "range"
   "help"
+  "option"
   (optional)
   (modules)
   (transitional)

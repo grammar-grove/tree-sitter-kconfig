@@ -307,10 +307,37 @@
           ]
         },
         {
-          "type": "SYMBOL",
-          "name": "string"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "string"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_unquoted_path"
+              },
+              "named": true,
+              "value": "string"
+            }
+          ]
         }
       ]
+    },
+    "_unquoted_path": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_path"
+      },
+      "named": true,
+      "value": "string_content"
+    },
+    "_path": {
+      "type": "PATTERN",
+      "value": "[^\\s\"'#$\\\\]+"
     },
     "variable": {
       "type": "SEQ",
@@ -500,6 +527,10 @@
         {
           "type": "SYMBOL",
           "name": "transitional"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "option"
         }
       ]
     },
@@ -607,8 +638,22 @@
           "value": "default"
         },
         {
-          "type": "SYMBOL",
-          "name": "expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "expression"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_dotted_word"
+              },
+              "named": true,
+              "value": "symbol"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -627,6 +672,10 @@
           "value": "\\n"
         }
       ]
+    },
+    "_dotted_word": {
+      "type": "PATTERN",
+      "value": "[a-zA-Z0-9_-]*[.\\/][a-zA-Z0-9_.\\/-]*"
     },
     "type_definition_default": {
       "type": "SEQ",
@@ -867,6 +916,52 @@
       "type": "STRING",
       "value": "transitional"
     },
+    "option": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "option"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "symbol"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "="
+                },
+                {
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "PATTERN",
+          "value": "\\n"
+        }
+      ]
+    },
     "conditional_clause": {
       "type": "SEQ",
       "members": [
@@ -915,7 +1010,7 @@
     },
     "unary_expression": {
       "type": "PREC_LEFT",
-      "value": 5,
+      "value": 3,
       "content": {
         "type": "SEQ",
         "members": [
@@ -1017,41 +1112,12 @@
                 "type": "FIELD",
                 "name": "operator",
                 "content": {
-                  "type": "STRING",
-                  "value": "="
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "right",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "type": "PREC_LEFT",
-          "value": 3,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "left",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "expression"
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "operator",
-                "content": {
                   "type": "CHOICE",
                   "members": [
+                    {
+                      "type": "STRING",
+                      "value": "="
+                    },
                     {
                       "type": "STRING",
                       "value": "!="
@@ -1133,6 +1199,15 @@
                 },
                 "named": true,
                 "value": "text"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_lone_quote"
+                },
+                "named": true,
+                "value": "macro_content"
               }
             ]
           }
@@ -1361,6 +1436,10 @@
     {
       "type": "SYMBOL",
       "name": "_lone_character"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_lone_quote"
     },
     {
       "type": "SYMBOL",

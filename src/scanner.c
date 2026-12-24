@@ -5,6 +5,7 @@
 enum TokenType {
     HELP_TEXT,
     LONE_CHARACTER,
+    LONE_QUOTE,
     ERROR_SENTINEL,
 };
 
@@ -28,6 +29,33 @@ static bool scan_lone_character(TSLexer *lexer) {
     }
     lexer->result_symbol = LONE_CHARACTER;
     return lexer->lookahead == '\n' || lexer->eof(lexer);
+}
+
+/* A quote inside `$(...)` that no other quote on its line closes, as in `$(info don't)`. */
+static bool scan_lone_quote(TSLexer *lexer) {
+    while (iswspace(lexer->lookahead)) {
+        skip(lexer);
+    }
+    int32_t quote = lexer->lookahead;
+    if (quote != '"' && quote != '\'') {
+        return false;
+    }
+    advance(lexer);
+    lexer->mark_end(lexer);
+    while (lexer->lookahead != '\n' && !lexer->eof(lexer)) {
+        if (lexer->lookahead == quote) {
+            return false;
+        }
+        if (lexer->lookahead == '\\') {
+            advance(lexer);
+            if (lexer->eof(lexer)) {
+                break;
+            }
+        }
+        advance(lexer);
+    }
+    lexer->result_symbol = LONE_QUOTE;
+    return true;
 }
 
 /* Consumes whitespace and returns the column of the first other character, with tabs expanded to tab stops. */
@@ -68,6 +96,10 @@ bool tree_sitter_kconfig_external_scanner_scan(void *payload, TSLexer *lexer, co
 
     if (valid_symbols[LONE_CHARACTER]) {
         return scan_lone_character(lexer);
+    }
+
+    if (valid_symbols[LONE_QUOTE]) {
+        return scan_lone_quote(lexer);
     }
 
     if (valid_symbols[HELP_TEXT]) {

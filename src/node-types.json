@@ -181,6 +181,10 @@
           "named": true
         },
         {
+          "type": "option",
+          "named": true
+        },
+        {
           "type": "optional",
           "named": true
         },
@@ -260,6 +264,10 @@
         },
         {
           "type": "numerical_ranges",
+          "named": true
+        },
+        {
+          "type": "option",
           "named": true
         },
         {
@@ -349,6 +357,10 @@
         },
         {
           "type": "numerical_ranges",
+          "named": true
+        },
+        {
+          "type": "option",
           "named": true
         },
         {
@@ -736,6 +748,10 @@
           "named": true
         },
         {
+          "type": "option",
+          "named": true
+        },
+        {
           "type": "optional",
           "named": true
         },
@@ -818,6 +834,10 @@
           "named": true
         },
         {
+          "type": "option",
+          "named": true
+        },
+        {
           "type": "optional",
           "named": true
         },
@@ -892,6 +912,32 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "option",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "symbol",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -1269,6 +1315,10 @@
   {
     "type": "modules",
     "named": true
+  },
+  {
+    "type": "option",
+    "named": false
   },
   {
     "type": "optional",
