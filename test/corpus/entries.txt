@@ -424,9 +424,8 @@ config B
     (name
       (symbol))
     (type_definition
-      (input_prompt
-        (string
-          (string_content))))
+      (string
+          (string_content)))
     (help_text
       (text)))
   (config
