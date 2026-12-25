@@ -150,7 +150,8 @@ module.exports = grammar({
         /\n/,
       ),
 
-    help_text: ($) => seq("help", alias($._help_text, $.text)),
+    // Older trees, U-Boot among them, still write `---help---`. ~keep
+    help_text: ($) => seq(choice("help", "---help---"), alias($._help_text, $.text)),
 
     optional: (_) => "optional",
 

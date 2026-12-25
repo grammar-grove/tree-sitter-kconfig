@@ -404,3 +404,48 @@ $(warning, ' " '"   ' ''' "'")
       (string_content))
     (macro_content)
     (macro_content)))
+
+================================================================================
+Help text introduced by ---help---
+================================================================================
+
+config A
+	bool "a"
+	---help---
+	  Old form.
+
+config B
+	bool
+
+--------------------------------------------------------------------------------
+
+(configuration
+  (config
+    (name
+      (symbol))
+    (type_definition
+      (input_prompt
+        (string
+          (string_content))))
+    (help_text
+      (text)))
+  (config
+    (name
+      (symbol))
+    (type_definition)))
+
+================================================================================
+Apostrophes in two arguments of a macro
+================================================================================
+
+$(info don't, can't)
+
+--------------------------------------------------------------------------------
+
+(configuration
+  (macro_variable
+    (macro_content)
+    (macro_content)
+    (macro_content)
+    (macro_content)
+    (macro_content)))

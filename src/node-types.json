@@ -1184,6 +1184,10 @@
     "named": false
   },
   {
+    "type": "---help---",
+    "named": false
+  },
+  {
     "type": ":=",
     "named": false
   },

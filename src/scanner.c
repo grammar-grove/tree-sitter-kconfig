@@ -31,6 +31,8 @@ static bool scan_lone_character(TSLexer *lexer) {
     return lexer->lookahead == '\n' || lexer->eof(lexer);
 }
 
+#define QUOTE_LIMIT 4096
+
 /* A quote inside `$(...)` that no other quote on its line closes, as in `$(info don't)`. */
 static bool scan_lone_quote(TSLexer *lexer) {
     while (iswspace(lexer->lookahead)) {
@@ -42,10 +44,21 @@ static bool scan_lone_quote(TSLexer *lexer) {
     }
     advance(lexer);
     lexer->mark_end(lexer);
-    while (lexer->lookahead != '\n' && !lexer->eof(lexer)) {
-        if (lexer->lookahead == quote) {
+    bool after_letter = false;
+    for (unsigned read = 0; lexer->lookahead != '\n' && !lexer->eof(lexer); read++) {
+        // Bounds the lookahead, so that a long line of quotes cannot make parsing quadratic. ~keep
+        if (read == QUOTE_LIMIT) {
             return false;
         }
+        if (lexer->lookahead == quote) {
+            advance(lexer);
+            // The apostrophe of a later word, as in `don't, can't`, closes nothing. ~keep
+            if (quote == '\'' && after_letter && iswalpha(lexer->lookahead)) {
+                continue;
+            }
+            return false;
+        }
+        after_letter = iswalpha(lexer->lookahead);
         if (lexer->lookahead == '\\') {
             advance(lexer);
             if (lexer->eof(lexer)) {
